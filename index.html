@@ -661,6 +661,9 @@ function seiteMehr() {
     <a class="karte menue-eintrag" href="#/papierkorb">
       <div><b>Papierkorb${daten.papierkorb.length ? ` (${daten.papierkorb.length})` : ""}</b><span>Gelöschte Prüfpunkte und Geräte wiederherstellen</span></div><i>›</i>
     </a>
+    <a class="karte menue-eintrag" href="#" onclick="appAktualisieren(); return false;">
+      <div><b>App aktualisieren</b><span>Lädt die neueste Version. Deine Daten bleiben erhalten.</span></div><i>↻</i>
+    </a>
     ${istInstalliert() ? "" : `<a class="karte menue-eintrag" href="#/installieren">
       <div><b>App installieren</b><span>Wartungsbuch auf den Startbildschirm legen</span></div><i>›</i>
     </a>`}`;
@@ -1518,6 +1521,23 @@ async function jetztInstallieren() {
 
 function appAdresse() {
   return location.origin + location.pathname + "#/installieren";
+}
+
+/* ---------- APP AKTUALISIEREN: Zwischenspeicher leeren und neu laden ---------- */
+async function appAktualisieren() {
+  inhalt.innerHTML = `<p class="leer">Aktualisiere …</p>`;
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if (window.caches) {
+      const namen = await caches.keys();
+      await Promise.all(namen.map(n => caches.delete(n)));
+    }
+  } catch (e) {}
+  // Anmeldung und Daten liegen nicht im Zwischenspeicher, sie bleiben erhalten
+  location.reload();
 }
 
 /* ---------- MITARBEITER EINLADEN (nur Meister) ---------- */
