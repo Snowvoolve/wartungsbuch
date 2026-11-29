@@ -1379,8 +1379,11 @@ function seiteUnterweisung(id) {
       <div class="teil-grid">
         ${daten.mitarbeiter.map(m => `
           <label class="haken"><input type="checkbox" class="teilnehmer" value="${sicher(m.name)}"> ${sicher(m.name)}</label>`).join("")
-          || `<p class="leer">Erst unter "Personal" Mitarbeiter anlegen.</p>`}
+          || `<p class="leer">Noch keine Mitarbeiter. Trage unten die Namen ein.</p>`}
       </div>
+      <label>Weitere Teilnehmer (neu)</label>
+      <input id="d-neue" placeholder="Namen eintippen, mehrere mit Komma trennen">
+      <div class="klein">Neue Namen werden automatisch in deine Mitarbeiterliste übernommen.</div>
       <button onclick="durchfuehrungSpeichern('${u.id}')">Speichern</button>
     </div>
 
@@ -1397,8 +1400,16 @@ function durchfuehrungSpeichern(id) {
   const leiter = wert("d-leiter");
   const datum = wert("d-datum");
   const teilnehmer = [...document.querySelectorAll(".teilnehmer:checked")].map(c => c.value);
+  const neue = wert("d-neue").split(",").map(n => n.trim()).filter(Boolean);
   if (!leiter || !datum) { alert("Bitte Datum und Namen eintragen."); return; }
-  if (teilnehmer.length === 0) { alert("Bitte mindestens einen Teilnehmer abhaken."); return; }
+  if (teilnehmer.length === 0 && neue.length === 0) { alert("Bitte mindestens einen Teilnehmer abhaken oder eintippen."); return; }
+  // Neue Namen: in die Mitarbeiterliste übernehmen (falls es den Namen noch nicht gibt) und als Teilnehmer eintragen
+  neue.forEach(n => {
+    const vorhanden = daten.mitarbeiter.find(m => m.name.toLowerCase() === n.toLowerCase());
+    const name = vorhanden ? vorhanden.name : n;
+    if (!vorhanden) daten.mitarbeiter.push({ id: neueId(), name });
+    if (!teilnehmer.includes(name)) teilnehmer.push(name);
+  });
   const u = findeUnterweisung(id);
   u.durchfuehrungen.push({ datum, leiter, teilnehmer });
   u.durchfuehrungen.sort((a, b) => a.datum.localeCompare(b.datum)); // nachgetragene Termine richtig einsortieren
