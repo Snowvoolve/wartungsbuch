@@ -640,6 +640,7 @@ function zeigeSeite() {
   if (seite === "sicherung") return seiteSicherung();
   if (seite === "papierkorb") return seitePapierkorb();
   if (seite === "installieren") return seiteInstallieren();
+  if (seite === "einladen") return seiteEinladen();
   return seiteUebersicht();
 }
 
@@ -651,6 +652,9 @@ function seiteMehr() {
       <div><b>${sicher(firma.name)}</b><br><span class="klein">${sicher(firma.email)} · ${firma.rolle === "meister" ? "Meister" : "Mitarbeiter"}</span></div>
       <button class="zweit mini" onclick="abmelden()">Abmelden</button>
     </div>
+    ${firma.rolle === "meister" ? `<a class="karte menue-eintrag" href="#/einladen">
+      <div><b>Mitarbeiter einladen</b><span>Link erstellen und per WhatsApp schicken</span></div><i>›</i>
+    </a>` : ""}
     <a class="karte menue-eintrag" href="#/sicherung">
       <div><b>Datensicherung</b><span>Daten als Datei speichern oder laden</span></div><i>›</i>
     </a>
@@ -1516,6 +1520,54 @@ function appAdresse() {
   return location.origin + location.pathname + "#/installieren";
 }
 
+/* ---------- MITARBEITER EINLADEN (nur Meister) ---------- */
+function seiteEinladen() {
+  inhalt.innerHTML = `
+    <a class="zurueck" href="#/mehr">← Mehr</a>
+    <h2>Mitarbeiter einladen</h2>
+    <div class="info-karte">Du bekommst einen Link, den du per WhatsApp schickst. Wer ihn öffnet, legt ein Konto an und gehört danach zu deiner Firma. Jeder Link gilt für <b>eine Person</b> und <b>7 Tage</b>.</div>
+    <div class="karte formular">
+      <button id="ein-knopf" onclick="einladungErstellen()">Einladungslink erstellen</button>
+      <div id="ein-ergebnis"></div>
+    </div>`;
+}
+
+async function einladungErstellen() {
+  const knopf = document.getElementById("ein-knopf");
+  const ziel = document.getElementById("ein-ergebnis");
+  knopf.disabled = true;
+  try {
+    const { data, error } = await sb.rpc("einladung_erstellen");
+    if (error) throw error;
+    const link = location.origin + location.pathname + "?einladung=" + data;
+    const text = "Hier ist dein Zugang zum Wartungsbuch von " + firma.name + ": " + link;
+    ziel.innerHTML = `
+      <label>Dein Link (gilt für eine Person, 7 Tage)</label>
+      <input id="ein-link" readonly value="${sicher(link)}" onclick="this.select()">
+      <div class="knoepfe">
+        <button onclick="einladungKopieren()">Link kopieren</button>
+        <a href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener"><button class="zweit">Per WhatsApp senden</button></a>
+      </div>
+      <p class="klein" id="ein-hinweis"></p>`;
+  } catch (e) {
+    ziel.innerHTML = `<div class="fehlt">${sicher(fehlerText(e))}</div>`;
+  }
+  knopf.disabled = false;
+  knopf.textContent = "Neuen Link erstellen";
+}
+
+async function einladungKopieren() {
+  const feld = document.getElementById("ein-link");
+  const hinweis = document.getElementById("ein-hinweis");
+  try {
+    await navigator.clipboard.writeText(feld.value);
+    hinweis.textContent = "Link kopiert.";
+  } catch (e) {
+    feld.select();
+    hinweis.textContent = "Bitte den markierten Link selbst kopieren (Strg + C).";
+  }
+}
+
 function seiteInstallieren() {
   const geraet = welchesGeraet();
   let anleitung;
@@ -1580,14 +1632,28 @@ function fehlerText(e) {
   return m || "Das hat nicht geklappt.";
 }
 
+/* ---- Einladungslink: ?einladung=... wird gemerkt, bis die Person angemeldet ist ---- */
+const EINLADUNG_KEY = "wartungsbuch-einladung";
+const UUID_MUSTER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function einladungMerken() {
+  try {
+    const t = new URLSearchParams(location.search).get("einladung");
+    if (t && UUID_MUSTER.test(t)) localStorage.setItem(EINLADUNG_KEY, t);
+    if (t !== null) history.replaceState(null, "", location.pathname + location.hash);
+  } catch (e) {}
+}
+function einladungLesen() { try { return localStorage.getItem(EINLADUNG_KEY); } catch (e) { return null; } }
+function einladungLoeschen() { try { localStorage.removeItem(EINLADUNG_KEY); } catch (e) {} }
+
 function zeigeAnmeldung(modus, meldung, mail) {
   bereit = false;
   document.body.classList.add("abgemeldet");
   const neu = modus === "neu";
+  const eingeladen = !!einladungLesen();
   inhalt.innerHTML = `
     <div class="karte formular anmeldung">
-      <h2>${neu ? "Firma registrieren" : "Anmelden"}</h2>
-      <p class="klein">${neu ? "Lege dein Konto an. Danach trägst du den Namen deiner Firma ein." : "Melde dich mit deiner E-Mail-Adresse an."}</p>
+      <h2>${neu ? (eingeladen ? "Einladung annehmen" : "Firma registrieren") : "Anmelden"}</h2>
+      <p class="klein">${neu ? (eingeladen ? "Du wurdest in eine Firma eingeladen. Lege dein Konto an, danach gehörst du dazu." : "Lege dein Konto an. Danach trägst du den Namen deiner Firma ein.") : "Melde dich mit deiner E-Mail-Adresse an."}</p>
       ${meldung ? `<div class="fehlt">${sicher(meldung)}</div>` : ""}
       <form id="a-form">
         <label for="a-mail">E-Mail</label>
@@ -1641,7 +1707,18 @@ async function ladeFirma() {
     const { data: m, error } = await sb.from("mitglieder")
       .select("firma_id, rolle, firmen(name)").eq("user_id", u.user.id).maybeSingle();
     if (error) throw error;
-    if (!m) { zeigeFirmaAnlegen(); return; }
+    if (!m) {
+      // Eingeladen? Dann Einladung annehmen statt eine neue Firma anzulegen
+      const token = einladungLesen();
+      if (token) {
+        const { error: ee } = await sb.rpc("einladung_annehmen", { einladungs_token: token });
+        einladungLoeschen();
+        if (ee) { zeigeFirmaAnlegen("Die Einladung ist ungültig, schon benutzt oder abgelaufen. Bitte lass dir einen neuen Link schicken."); return; }
+        return ladeFirma();
+      }
+      zeigeFirmaAnlegen(); return;
+    }
+    einladungLoeschen();
     const { data: d, error: de } = await sb.from("firmen_daten")
       .select("daten, version").eq("firma_id", m.firma_id).single();
     if (de) throw de;
@@ -1728,9 +1805,10 @@ async function starteApp() {
     const { data } = await sb.auth.getSession();
     if (data.session) await ladeFirma();
     else if (location.hash === "#/installieren") zeigeSeite();
-    else zeigeAnmeldung("login");
+    else zeigeAnmeldung(einladungLesen() ? "neu" : "login");
   } catch (e) { zeigeAnmeldung("login", fehlerText(e)); }
 }
+einladungMerken();
 window.addEventListener("hashchange", zeigeSeite);
 starteApp();
 
