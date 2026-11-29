@@ -1391,7 +1391,10 @@ function seiteUnterweisung(id) {
     ${u.durchfuehrungen.slice().reverse().map(d => `
       <div class="karte rand-ok">
         <strong>${datumText(zuDatum(d.datum))}</strong> · durchgeführt von ${sicher(d.leiter)}
-        <div class="klein">Teilnehmer: ${d.teilnehmer.map(sicher).join(", ")}</div>
+        <details class="teil-liste">
+          <summary class="klein" style="cursor:pointer">${d.teilnehmer.length} Teilnehmer – Namen anzeigen</summary>
+          <div class="klein" style="margin-top:6px">${d.teilnehmer.slice().sort((a, b) => a.localeCompare(b, "de")).map(sicher).join(", ")}</div>
+        </details>
       </div>`).join("") || `<div class="karte leer-karte"><p>Noch nie durchgeführt.</p></div>`}
     <div class="gefahr"><button class="loeschen" onclick="unterweisungLoeschen('${u.id}')">Unterweisung löschen</button></div>`;
 }
