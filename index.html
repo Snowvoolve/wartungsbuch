@@ -227,24 +227,43 @@
     color: var(--hell);
   }
   /* Texte, die direkt auf dem dunklen Hintergrund stehen (nicht in einer Karte) */
-  main h2, main h3, main > .zurueck, main > .leer, main > p.klein, main > .aktionen + p { color: var(--hell); }
-  main h3, main > p.klein, main > .leer { color: var(--silber); }
+  main h2, main h3, main > .zurueck, main > .leer, main > p.klein, main > .aktionen + p, .seite-links > .zurueck, .seite-links > .leer, .seite-links > p.klein, .seite-links > .aktionen + p { color: var(--hell); }
+  main h3, main > p.klein, main > .leer, .seite-links > p.klein, .seite-links > .leer { color: var(--silber); }
   .karte h2, .karte h3, details.neu h2, details.neu h3, dialog h2, dialog h3 { color: var(--anthrazit); }
   .karte h3, details.neu h3, dialog h3 { color: #6a7076; }
   .karte .klein, details.neu .klein, dialog .klein { color: #5b6168; }
-  main > .info-karte { color: var(--hell); }
+  main > .info-karte, .seite-links > .info-karte { color: var(--hell); }
 
-  /* ----- Hilfe-Feld auf jeder Seite ----- */
+  /* ----- Hilfe: Schritt für Schritt (Handy: aufklappbar unter der Überschrift, PC: Leiste rechts) ----- */
   .hilfe { margin: 0 0 18px; border: 1px solid rgba(168, 196, 212, .3); border-radius: 14px; background: rgba(168, 196, 212, .09); color: var(--hell); }
   .hilfe summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-weight: 600; font-size: 15px; color: var(--eisblau); }
   .hilfe summary::-webkit-details-marker { display: none; }
   .hilfe summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--eisblau); border-bottom: 2px solid var(--eisblau); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
   .hilfe[open] summary::after { transform: translateY(2px) rotate(-135deg); }
   .hilfe-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--eisblau); color: var(--anthrazit); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
-  .hilfe-text { padding: 0 16px 14px 52px; font-size: 15px; }
-  .hilfe-text p { margin: 0 0 8px; }
-  .hilfe-text ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--silber); }
-  @media (max-width: 719px) { .hilfe-text { padding-left: 16px; } }
+  .hilfe .hilfe-text { padding: 0 14px 14px; }
+  .hilfe-intro { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--hell); }
+  .hilfe-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .hilfe-schritt { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(168, 196, 212, .16); cursor: pointer; transition: background .15s, border-color .15s; }
+  .hilfe-schritt:hover, .hilfe-schritt:focus-visible { background: rgba(168, 196, 212, .16); border-color: rgba(168, 196, 212, .5); outline: none; }
+  .hilfe-sym { position: relative; flex: none; width: 40px; height: 40px; border-radius: 12px; background: rgba(168, 196, 212, .2); display: grid; place-items: center; }
+  .hilfe-sym svg { width: 22px; height: 22px; stroke: var(--eisblau); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hilfe-sym i { position: absolute; top: -7px; left: -7px; width: 19px; height: 19px; border-radius: 50%; background: var(--eisblau); color: var(--anthrazit); font-style: normal; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  .hilfe-satz { font-size: 15px; line-height: 1.4; color: var(--hell); }
+  .hilfe-satz b { color: var(--eisblau); font-weight: 600; }
+  .hilfe-meister { margin: 16px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--silber); }
+  .hilfe-leiste { display: none; }
+  .hilfe-leiste .eyebrow { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--eisblau); margin-bottom: 12px; }
+  @media (min-width: 1100px) {
+    .oben-in, body:not(.abgemeldet) main, .test-leiste { max-width: 1180px; }
+    .seite-spalten { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 32px; align-items: start; }
+    .seite-links > .hilfe { display: none; }
+    .hilfe-leiste { display: block; position: sticky; top: 84px; max-height: calc(100vh - 104px); overflow-y: auto; padding: 18px; border-radius: 16px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(168, 196, 212, .25); }
+  }
+  /* Aufblinken des passenden Knopfs */
+  @keyframes hilfe-blink { 0%, 100% { box-shadow: 0 0 0 0 rgba(111, 152, 174, 0); } 50% { box-shadow: 0 0 0 5px rgba(111, 152, 174, .9), 0 0 26px 8px rgba(168, 196, 212, .75); } }
+  .hilfe-blink { animation: hilfe-blink .9s ease-in-out 3; outline: 3px solid #6F98AE; outline-offset: 3px; border-radius: 10px; }
+  @media (prefers-reduced-motion: reduce) { .hilfe-blink { animation: none; } }
   .test-leiste { color: var(--hell); }
   .test-leiste.bald { color: #5c4610; }
   .test-leiste.abgelaufen { color: #7a1f17; }
@@ -311,7 +330,7 @@
     header, .oben, .nav-unten, .nicht-drucken, dialog { display: none !important; }
     body { padding-bottom: 0 !important; }
     body { background: #fff; }
-    main h2, main h3, main p, main .klein, main .meta, main .meta small, main .chip, main .leer, main > .info-karte { color: #000 !important; }
+    main h2, main h3, main p, main .klein, main .meta, main .meta small, main .chip, main .leer, main .info-karte { color: #000 !important; }
     main { max-width: none; padding: 0; }
     .karte { border: 0; padding: 0; }
   }
@@ -735,110 +754,156 @@ function zeigeSeite() {
   return seiteUebersicht();
 }
 
-/* ---------- HILFE-FELD: auf jeder Seite kurz erklärt, was man hier tun kann ----------
+/* ---------- HILFE: Schritt für Schritt auf jeder Seite ----------
    Texte pro Seite hier pflegen (Schlüssel = erster Teil der Adresse, z. B. #/geraet/abc -> "geraet").
-   Das Feld wird automatisch unter die Überschrift gesetzt. Zu-/Aufgeklappt wird pro Seite gemerkt. */
+   Ein Schritt = [Symbol, Text, Ziel]. Im Text wird **so** fett und [[so]] fett UND als Ziel zum Aufblinken benutzt
+   (der Name muss genau wie der Knopf oder das Feld auf der Seite heißen). Ziel optional: "css:.klasse" oder ein anderer Name.
+   Am PC steht die Hilfe rechts als feste Leiste, am Handy aufklappbar unter der Überschrift. */
 const HILFE = {
   start: {
-    text: "Hier siehst du auf einen Blick, was im Betrieb zu tun ist.",
-    punkte: [
-      "Rot heißt fällig oder überfällig, gelb heißt bald fällig, grün heißt in Ordnung.",
-      "Tippe auf ein Gerät in der Liste, um seine Prüfpunkte zu öffnen und abzuhaken.",
-      "Neue Maschine? Tippe auf „Gerät“ (am PC oben auf „+ Gerät“).",
-      "Fällige Unterweisungen stehen weiter unten. Tippe darauf, um sie einzutragen."
+    text: "Hier siehst du, was dran ist.",
+    schritte: [
+      ["auge", "**Rot** heißt: jetzt dran. **Gelb** heißt: bald dran. **Grün** heißt: alles gut."],
+      ["tippen", "Tippe auf ein Gerät, zum Beispiel auf ein rotes.", "css:.geraet-zeile"],
+      ["plus", "Neue Maschine? Tippe auf [[Gerät]]."]
     ]
   },
   geraete: {
-    text: "Hier stehen alle Maschinen und Geräte deines Betriebs, sortiert nach Kategorie.",
-    punkte: [
-      "Tippe auf ein Gerät, um seine Prüfpunkte zu sehen und abzuhaken.",
-      "„Gerät anlegen“ legt eine neue Maschine an.",
-      "„Alle QR-Codes drucken“ gibt dir Etiketten zum Aufkleben an die Geräte."
+    text: "Hier stehen alle Maschinen und Geräte.",
+    schritte: [
+      ["tippen", "Tippe auf die Maschine, die du prüfen willst.", "css:.geraet-zeile"],
+      ["plus", "Neue Maschine? Tippe auf [[Gerät anlegen]]."],
+      ["qr", "Etiketten zum Aufkleben: [[Alle QR-Codes drucken]]."]
     ]
   },
   neu: {
-    text: "Hier legst du eine neue Maschine oder ein neues Gerät an.",
-    punkte: [
-      "Nur der Name ist Pflicht. Kategorie, Standort, Typ und Nummer helfen beim Wiederfinden.",
-      "Tippe auf „Gerät anlegen“. Danach legst du fest, was geprüft wird und wie oft."
+    text: "Hier legst du eine neue Maschine an.",
+    schritte: [
+      ["stift", "Schreibe den Namen der Maschine in das Feld [[Name des Geräts *]]. Das reicht schon."],
+      ["liste", "Die anderen Felder sind freiwillig. Sie helfen beim Wiederfinden."],
+      ["haken", "Tippe auf [[Gerät anlegen]]."]
     ]
   },
   geraet: {
-    text: "Das ist die Seite eines Geräts. Hier wird geprüft und alles festgehalten.",
-    punkte: [
-      "Unter „Prüfpunkte“ trägst du bei „Geprüft von“ deinen Namen ein und tippst auf „In Ordnung“. Ist etwas kaputt, tippst du auf „Mangel melden“. Mit „Foto hinzufügen“ hältst du es im Bild fest.",
-      "Bei einem Mangel kannst du das Gerät außer Betrieb setzen. Ist es repariert, tippst du auf „Mangel behoben“.",
-      "„Neuer Prüfpunkt“ unten legt fest, was geprüft wird, wie oft und wer es macht.",
-      "„QR-Code“ erzeugt das Etikett zum Aufkleben. Scannst du es mit dem Handy, landest du direkt hier.",
-      "„Prüfprotokoll (PDF)“ gibt den kompletten Nachweis zum Drucken oder Speichern."
+    text: "Hier prüfst du die Maschine.",
+    schritte: [
+      ["stift", "Schreibe deinen Namen in das Feld [[Geprüft von]]."],
+      ["haken", "Alles in Ordnung? Tippe auf [[In Ordnung]]."],
+      ["warn", "Etwas kaputt? Schreibe bei [[Bemerkung]], was los ist. Tippe dann auf [[Mangel melden]]."],
+      ["kamera", "Foto machen? Tippe auf [[Foto hinzufügen]]."],
+      ["werkzeug", "Ist es repariert? Tippe auf [[Mangel behoben]]."]
+    ],
+    meister: [
+      ["plus", "Neuen Prüfpunkt anlegen: [[Neuer Prüfpunkt]] aufklappen und ausfüllen."],
+      ["qr", "Etikett zum Aufkleben: [[QR-Code]]."],
+      ["datei", "Nachweis zum Drucken oder als PDF: [[Prüfprotokoll (PDF)]]."]
     ]
   },
   qr: {
-    text: "Hier ist das QR-Etikett für dieses Gerät.",
-    punkte: [
-      "Tippe auf „Drucken“, schneide das Etikett aus und klebe es an die Maschine.",
-      "Wer es mit dem Handy scannt, kommt direkt zur Seite dieses Geräts."
+    text: "Hier ist das Etikett für diese Maschine.",
+    schritte: [
+      ["drucker", "Tippe auf [[Drucken]]."],
+      ["haken", "Schneide das Etikett aus und klebe es an die Maschine."],
+      ["qr", "Scannst du es mit dem Handy, kommst du direkt zu dieser Maschine."]
     ]
   },
   "qr-alle": {
-    text: "Hier sind die QR-Etiketten aller Geräte auf einer Seite.",
-    punkte: ["Tippe auf „Alle drucken“, schneide die Etiketten aus und klebe jedes an sein Gerät."]
+    text: "Hier sind alle Etiketten auf einer Seite.",
+    schritte: [
+      ["drucker", "Tippe auf [[Alle drucken]]."],
+      ["haken", "Schneide die Etiketten aus und klebe jedes an seine Maschine."]
+    ]
   },
   protokoll: {
-    text: "Das ist der Nachweis über alle Prüfungen dieses Geräts.",
-    punkte: [
-      "Tippe auf „Drucken / als PDF speichern“. Im Druckfenster kannst du „Als PDF speichern“ wählen.",
-      "Das Protokoll zeigt alle Prüfungen mit Datum, Name und Ergebnis, auch die behobenen Mängel."
+    text: "Das ist der Nachweis für diese Maschine.",
+    schritte: [
+      ["drucker", "Tippe auf [[Drucken / als PDF speichern]]."],
+      ["datei", "Im Druckfenster wählst du bei „Drucker“ **Als PDF speichern**."]
     ]
   },
   personal: {
-    text: "Hier verwaltest du Mitarbeiter und Unterweisungen (z. B. Brandschutz, Gabelstapler, Erste Hilfe).",
-    punkte: [
-      "„Neue Unterweisung“ legt ein Thema an und wie oft es wiederholt werden muss.",
-      "Tippe auf eine Unterweisung, um einzutragen, wann sie durchgeführt wurde und wer teilgenommen hat.",
-      "Unten pflegst du die Mitarbeiterliste. Neue Namen kannst du auch direkt bei der Unterweisung eintippen."
+    text: "Hier stehen Unterweisungen und Mitarbeiter.",
+    schritte: [
+      ["tippen", "Tippe auf eine Unterweisung, um sie einzutragen."],
+      ["plus", "Neues Thema? Tippe auf [[Neue Unterweisung]]."],
+      ["person", "Neuer Mitarbeiter? Schreibe den Namen und tippe auf [[Hinzufügen]]."]
     ]
   },
   unterweisung: {
-    text: "Hier trägst du ein, dass eine Unterweisung stattgefunden hat.",
-    punkte: [
-      "Datum und „Durchgeführt von“ ausfüllen, Teilnehmer ankreuzen und auf „Speichern“ tippen.",
-      "Fehlt jemand in der Liste? Tippe den Namen unter „Weitere Teilnehmer“ ein. Er kommt automatisch in die Mitarbeiterliste.",
-      "Unter „Verlauf“ siehst du alle früheren Durchführungen."
+    text: "Hier trägst du ein, dass die Unterweisung stattgefunden hat.",
+    schritte: [
+      ["kalender", "Stimmt das [[Datum]]?"],
+      ["stift", "Schreibe bei [[Durchgeführt von]] den Namen des Leiters."],
+      ["person", "Mache bei jedem, der dabei war, einen Haken bei [[Teilnehmer]]."],
+      ["speichern", "Tippe auf [[Speichern]]."]
     ]
   },
   mehr: {
-    text: "Hier ist alles rund um dein Konto und deine Daten.",
-    punkte: [
-      "Oben siehst du, wer angemeldet ist. „Abmelden“ meldet dich ab.",
-      "„Mitarbeiter einladen“ (nur Meister) erstellt einen Link für neue Leute.",
-      "„Datensicherung“ speichert alle Daten als Datei. „Papierkorb“ holt Gelöschtes zurück.",
-      "„App aktualisieren“ lädt die neueste Version. Deine Daten bleiben erhalten."
+    text: "Hier ist alles rund um dein Konto.",
+    schritte: [
+      ["refresh", "Du siehst etwas Altes? Tippe auf [[App aktualisieren]]. Deine Daten bleiben."],
+      ["speichern", "Daten sichern: [[Datensicherung]]."],
+      ["undo", "Aus Versehen gelöscht? Schau in den [[Papierkorb]]."],
+      ["tuer", "Fertig? Tippe oben auf [[Abmelden]]."]
+    ],
+    meister: [
+      ["link", "Neuen Mitarbeiter holen: [[Mitarbeiter einladen]]."]
     ]
   },
   einladen: {
-    text: "So holst du einen Mitarbeiter in dein Wartungsbuch.",
-    punkte: [
-      "Tippe auf „Einladungslink erstellen“.",
-      "Schicke den Link per WhatsApp oder kopiere ihn. Jeder Link gilt für eine Person und 7 Tage.",
-      "Die Person öffnet den Link, legt ein Konto an und gehört danach zu deiner Firma."
+    text: "So kommt ein Mitarbeiter in dein Wartungsbuch.",
+    schritte: [
+      ["tippen", "Tippe auf [[Einladungslink erstellen]]."],
+      ["senden", "Tippe auf [[Per WhatsApp senden]] und suche die Person aus."],
+      ["person", "Die Person öffnet den Link und legt ein Konto an. Der Link gilt für **eine Person** und **7 Tage**."]
     ]
   },
   sicherung: {
-    text: "Hier sicherst du deine Daten als Datei oder spielst eine Sicherung zurück.",
-    punkte: [
-      "„Sicherung herunterladen“ speichert alles auf deinem Gerät. Mach das ab und zu.",
-      "„Sicherung laden“ holt eine gespeicherte Datei zurück. Dabei wird der aktuelle Stand ersetzt."
+    text: "Hier sicherst du deine Daten.",
+    schritte: [
+      ["speichern", "Tippe auf [[Sicherung herunterladen]]. Die Datei liegt dann auf deinem Gerät."],
+      ["warn", "Zurückholen: [[Sicherung laden]]. Achtung: Der jetzige Stand wird ersetzt."]
     ]
   },
   papierkorb: {
-    text: "Hier liegt alles, was du gelöscht hast. Es bleibt 30 Tage erhalten.",
-    punkte: ["Tippe bei einem Eintrag auf „Wiederherstellen“, dann ist er wieder da.", "Nach 30 Tagen wird er endgültig entfernt."]
+    text: "Hier liegt, was du gelöscht hast. 30 Tage lang.",
+    schritte: [
+      ["undo", "Zurückholen: Tippe auf [[Wiederherstellen]]."],
+      ["trash", "Nach 30 Tagen ist es endgültig weg."]
+    ]
   },
   installieren: {
-    text: "Hier legst du das Wartungsbuch wie eine App auf dein Handy oder deinen PC.",
-    punkte: ["Tippe auf „Jetzt installieren“ oder scanne den QR-Code mit dem Handy und folge den Schritten."]
+    text: "Hier holst du dir das Wartungsbuch als App.",
+    schritte: [
+      ["tippen", "Tippe auf [[Jetzt installieren]]."],
+      ["qr", "Oder: Scanne den QR-Code mit der Handykamera und folge den Schritten."]
+    ]
   }
+};
+
+// Kleine Symbole (24x24, nur Linien)
+const HILFE_ICONS = {
+  tippen: '<path d="M5 3l14 7-6 2-2 6z"/>',
+  haken: '<path d="M4 12.5l5 5L20 6.5"/>',
+  warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  kamera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM19 14v6M14 20h3"/>',
+  datei: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+  person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>',
+  stift: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  senden: '<path d="M3 11l18-8-8 18-2-8z"/>',
+  speichern: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  werkzeug: '<path d="M14.5 6.5a4 4 0 00-5 5L3 18l3 3 6.5-6.5a4 4 0 005-5l-3 3-2.5-.5-.5-2.5z"/>',
+  liste: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  auge: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  kalender: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  drucker: '<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v6H7z"/>',
+  link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  refresh: '<path d="M20 11a8 8 0 00-14-4L4 9M4 5v4h4M4 13a8 8 0 0014 4l2-2M20 19v-4h-4"/>',
+  trash: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
+  undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12"/>',
+  tuer: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'
 };
 
 const HILFE_KEY = "wartungsbuch-hilfe";
@@ -847,24 +912,101 @@ function hilfeMerken(schluessel, zu) {
   try { const z = hilfeZu(); if (zu) z[schluessel] = 1; else delete z[schluessel]; localStorage.setItem(HILFE_KEY, JSON.stringify(z)); } catch (e) {}
 }
 
-// Setzt das Hilfe-Feld unter die Überschrift, sobald eine Seite gezeigt wurde
+// Text eines Schritts: erst sicher machen, dann **fett** und [[fett + Ziel]] auszeichnen
+function hilfeText(t) {
+  return sicher(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[(.+?)\]\]/g, "<b>$1</b>");
+}
+function hilfeSchritt(s, nr) {
+  const [icon, text, ziel] = s;
+  const z = ziel || ((text.match(/\[\[(.+?)\]\]/) || [])[1] || "");
+  return `<li class="hilfe-schritt" tabindex="0" role="button" ${z ? `data-ziel="${sicher(z)}"` : ""}>
+    <span class="hilfe-sym"><svg viewBox="0 0 24 24">${HILFE_ICONS[icon] || HILFE_ICONS.tippen}</svg><i>${nr}</i></span>
+    <span class="hilfe-satz">${hilfeText(text)}</span></li>`;
+}
+function hilfeInnen(h) {
+  const istMeister = firma && firma.rolle === "meister";
+  let nr = 0;
+  return `<p class="hilfe-intro">${sicher(h.text)}</p>
+    <ol class="hilfe-liste">${h.schritte.map(s => hilfeSchritt(s, ++nr)).join("")}</ol>
+    ${h.meister && istMeister ? `<p class="hilfe-meister">Nur für den Meister</p><ol class="hilfe-liste">${h.meister.map(s => hilfeSchritt(s, ++nr)).join("")}</ol>` : ""}`;
+}
+
+// Setzt die Hilfe in die Seite: unter die Überschrift (Handy) und als Leiste rechts (PC)
 function hilfeEinsetzen() {
   if (!bereit || document.body.classList.contains("abgemeldet")) return;
-  if (inhalt.querySelector(".hilfe")) return;
+  if (inhalt.querySelector(".hilfe, .hilfe-leiste")) return;
   const schluessel = location.hash.replace("#/", "").split("/")[0] || "start";
   const h = HILFE[schluessel];
   if (!h) return;
+  const innen = hilfeInnen(h);
+
   const el = document.createElement("details");
   el.className = "hilfe nicht-drucken";
   if (!hilfeZu()[schluessel]) el.open = true;
-  el.innerHTML = `
-    <summary><span class="hilfe-icon">?</span>Hilfe: Was kann ich hier tun?</summary>
-    <div class="hilfe-text"><p>${sicher(h.text)}</p><ul>${h.punkte.map(p => `<li>${sicher(p)}</li>`).join("")}</ul></div>`;
+  el.innerHTML = `<summary><span class="hilfe-icon">?</span>Hilfe: Schritt für Schritt</summary><div class="hilfe-text">${innen}</div>`;
   el.addEventListener("toggle", () => hilfeMerken(schluessel, !el.open));
   const ueberschrift = inhalt.querySelector(":scope > h2");
   if (ueberschrift) ueberschrift.after(el); else inhalt.prepend(el);
+
+  const leiste = document.createElement("aside");
+  leiste.className = "hilfe-leiste nicht-drucken";
+  leiste.innerHTML = `<span class="eyebrow">Schritt für Schritt</span><div class="hilfe-text">${innen}</div>`;
+
+  // Seite in zwei Spalten: links der Inhalt, rechts die Leiste (nur am breiten Bildschirm sichtbar)
+  const links = document.createElement("div");
+  links.className = "seite-links";
+  while (inhalt.firstChild) links.appendChild(inhalt.firstChild);
+  const spalten = document.createElement("div");
+  spalten.className = "seite-spalten";
+  spalten.append(links, leiste);
+  inhalt.appendChild(spalten);
 }
 new MutationObserver(hilfeEinsetzen).observe(inhalt, { childList: true });
+
+/* ---- Aufblinken: Schritt antippen oder mit der Maus darüber fahren, dann blinkt der passende Knopf ---- */
+function hilfeNorm(s) {
+  return s.replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s*\(\d+\)$/, "").toLowerCase();
+}
+function hilfeZiele(ziel) {
+  const aussen = e => !e.closest(".hilfe, .hilfe-leiste") && e.getClientRects().length > 0;
+  let liste;
+  if (ziel.startsWith("css:")) {
+    liste = [...document.querySelectorAll("main " + ziel.slice(4))];
+  } else {
+    const t = hilfeNorm(ziel);
+    liste = [...document.querySelectorAll("main button, main a, main summary, main label, main .menue-eintrag b, .nav-oben a, .nav-unten a")]
+      .filter(e => hilfeNorm(e.textContent) === t)
+      .map(e => (e.matches(".menue-eintrag b") ? e.closest(".menue-eintrag") : e));
+    // Bei einem Feldnamen blinkt auch das Feld daneben
+    liste.slice().forEach(e => {
+      const n = e.tagName === "LABEL" ? e.nextElementSibling : null;
+      if (n && /^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) liste.push(n);
+    });
+  }
+  return liste.filter(aussen);
+}
+let hilfeTimer = null;
+function hilfeBlinken(li, scrollen) {
+  const ziel = li.dataset.ziel;
+  if (!ziel) return;
+  document.querySelectorAll(".hilfe-blink").forEach(e => e.classList.remove("hilfe-blink"));
+  const ziele = hilfeZiele(ziel);
+  if (!ziele.length) return;
+  ziele.forEach(e => { void e.offsetWidth; e.classList.add("hilfe-blink"); });
+  if (scrollen) ziele[0].scrollIntoView({ behavior: "smooth", block: "center" });
+  clearTimeout(hilfeTimer);
+  hilfeTimer = setTimeout(() => document.querySelectorAll(".hilfe-blink").forEach(e => e.classList.remove("hilfe-blink")), 3000);
+}
+document.addEventListener("click", e => { const li = e.target.closest(".hilfe-schritt"); if (li) hilfeBlinken(li, true); });
+document.addEventListener("mouseover", e => {
+  const li = e.target.closest(".hilfe-schritt");
+  if (li && !li.contains(e.relatedTarget)) hilfeBlinken(li, false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const li = e.target.closest && e.target.closest(".hilfe-schritt");
+  if (li) { e.preventDefault(); hilfeBlinken(li, true); }
+});
 
 /* ---------- MEHR: Sicherung und App installieren (am Handy) ---------- */
 function seiteMehr() {
