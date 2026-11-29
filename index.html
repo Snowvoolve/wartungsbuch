@@ -36,7 +36,15 @@
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; background: var(--hell); color: var(--anthrazit); }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; color: var(--anthrazit);
+    /* Dunkler Hintergrund mit feinem Raster wie auf der Verkaufsseite, die Karten bleiben hell */
+    background-color: var(--anthrazit);
+    background-image:
+      radial-gradient(ellipse 60% 40% at 80% 0%, rgba(168, 196, 212, .16), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: auto, 44px 44px, 44px 44px;
+    background-attachment: fixed; }
 
   /* ----- Kopfzeile und Navigation ----- */
   .oben { background: var(--anthrazit); position: sticky; top: 0; z-index: 20; }
@@ -206,6 +214,80 @@
   /* ----- Anmeldung und Speicher-Anzeige ----- */
   body.abgemeldet .nav-oben, body.abgemeldet .nav-unten, body.abgemeldet #test-leiste { display: none !important; }
   .anmeldung { max-width: 420px; margin: 24px auto; }
+
+  /* ----- Anmeldeseite im Stil der Verkaufsseite: dunkel mit Raster, helle Karte, Legende rechts ----- */
+  body.abgemeldet {
+    background-color: var(--anthrazit);
+    background-image:
+      radial-gradient(ellipse 60% 40% at 80% 0%, rgba(168, 196, 212, .16), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: auto, 44px 44px, 44px 44px;
+    background-attachment: fixed;
+    color: var(--hell);
+  }
+  /* Texte, die direkt auf dem dunklen Hintergrund stehen (nicht in einer Karte) */
+  main h2, main h3, main > .zurueck, main > .leer, main > p.klein, main > .aktionen + p { color: var(--hell); }
+  main h3, main > p.klein, main > .leer { color: var(--silber); }
+  .karte h2, .karte h3, details.neu h2, details.neu h3, dialog h2, dialog h3 { color: var(--anthrazit); }
+  .karte h3, details.neu h3, dialog h3 { color: #6a7076; }
+  .karte .klein, details.neu .klein, dialog .klein { color: #5b6168; }
+  main > .info-karte { color: var(--hell); }
+
+  /* ----- Hilfe-Feld auf jeder Seite ----- */
+  .hilfe { margin: 0 0 18px; border: 1px solid rgba(168, 196, 212, .3); border-radius: 14px; background: rgba(168, 196, 212, .09); color: var(--hell); }
+  .hilfe summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-weight: 600; font-size: 15px; color: var(--eisblau); }
+  .hilfe summary::-webkit-details-marker { display: none; }
+  .hilfe summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--eisblau); border-bottom: 2px solid var(--eisblau); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+  .hilfe[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+  .hilfe-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--eisblau); color: var(--anthrazit); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+  .hilfe-text { padding: 0 16px 14px 52px; font-size: 15px; }
+  .hilfe-text p { margin: 0 0 8px; }
+  .hilfe-text ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--silber); }
+  @media (max-width: 719px) { .hilfe-text { padding-left: 16px; } }
+  .test-leiste { color: var(--hell); }
+  .test-leiste.bald { color: #5c4610; }
+  .test-leiste.abgelaufen { color: #7a1f17; }
+  main .chip { background: rgba(168, 196, 212, .14); color: var(--silber); }
+  main .meta { color: var(--hell); }
+  main .meta small { color: var(--silber); }
+  .karte .chip, details.neu .chip, dialog .chip { background: rgba(21, 23, 26, .06); color: #3d4349; }
+  .karte .meta, details.neu .meta, dialog .meta { color: var(--anthrazit); }
+  .karte .meta small, details.neu .meta small, dialog .meta small { color: #6a7076; }
+  .zurueck { color: var(--silber); }
+  .zurueck:hover { color: var(--hell); }
+  .oben { border-bottom: 1px solid rgba(168, 196, 212, .12); }
+  body.abgemeldet main { max-width: 900px; padding-top: 36px; }
+  body.abgemeldet .hinweis { color: #8b929a; }
+  body.abgemeldet .anmeldung { box-shadow: 0 0 0 1px rgba(168, 196, 212, .25), 0 24px 60px -20px rgba(0, 0, 0, .6); color: var(--anthrazit); }
+  .anmeldung .klein a, .formular .zeile-knoepfe a { color: #3d6378; }
+  .anmeldung .klein a { text-decoration: underline; text-underline-offset: 3px; }
+  .formular .zeile-knoepfe a#a-wechsel { border: 1px solid rgba(111, 152, 174, .5); border-radius: 12px; padding: 12px 16px; margin-top: 14px; font-size: 14.5px; }
+  .anmelde-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .anmelde-grid .anmeldung { margin: 0; max-width: none; }
+  .legende { color: var(--hell); }
+  .legende summary { list-style: none; cursor: pointer; }
+  .legende summary::-webkit-details-marker { display: none; }
+  .legende .eyebrow { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--eisblau); }
+  .legende .titel { display: block; font-family: "Tenor Sans", Georgia, serif; font-size: 28px; line-height: 1.2; margin: 8px 0 0; }
+  .legende ol { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+  .legende li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(168, 196, 212, .18); }
+  .legende li .nr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--eisblau); color: var(--anthrazit); font-weight: 600; font-size: 14px; display: grid; place-items: center; }
+  .legende li b { display: block; font-weight: 600; font-size: 15.5px; }
+  .legende li span.t { display: block; font-size: 14px; color: var(--silber); margin-top: 2px; }
+  .legende .rollen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .legende .rolle { padding: 14px 16px; border-radius: 14px; border: 1px dashed rgba(168, 196, 212, .35); font-size: 14px; color: var(--silber); }
+  .legende .rolle b { display: block; color: var(--eisblau); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+  @media (max-width: 719px) {
+    .legende summary { position: relative; padding: 14px 44px 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(168, 196, 212, .25); }
+    .legende summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; border-right: 2px solid var(--eisblau); border-bottom: 2px solid var(--eisblau); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+    .legende[open] summary::after { transform: translateY(-20%) rotate(-135deg); }
+    .legende[open] ol { margin-top: 14px; }
+    body.abgemeldet main { padding-top: 20px; }
+    .anmelde-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .legende .titel { font-size: 23px; }
+    .legende .rollen { grid-template-columns: 1fr; }
+  }
   #sync-status { position: fixed; right: 16px; bottom: 24px; z-index: 50; background: #15171a; color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100vw - 32px); }
   #sync-status.sichtbar { opacity: 1; }
   #sync-status.fehler { background: var(--rot); }
@@ -229,6 +311,7 @@
     header, .oben, .nav-unten, .nicht-drucken, dialog { display: none !important; }
     body { padding-bottom: 0 !important; }
     body { background: #fff; }
+    main h2, main h3, main p, main .klein, main .meta, main .meta small, main .chip, main .leer, main > .info-karte { color: #000 !important; }
     main { max-width: none; padding: 0; }
     .karte { border: 0; padding: 0; }
   }
@@ -355,7 +438,16 @@ async function sendeAnServer() {
     zeigeStatus("Gespeichert ✓");
     setTimeout(() => { if (!sendet) zeigeStatus(""); }, 1500);
   } catch (e) {
-    if (e && e.code) {
+    if (e && /Testphase abgelaufen/.test(e.message || "")) {
+      // Server hat wegen abgelaufener Testphase abgelehnt: Stand zurück, Hinweis zeigen
+      zeigeStatus("");
+      firma.testBis = new Date(0).toISOString();
+      firma.frei = false;
+      daten = ladeDaten();
+      testLeiste();
+      zeigeTestEnde();
+      zeigeSeite();
+    } else if (e && e.code) {
       // Der Server hat die Anfrage abgelehnt (kein Netzproblem): nicht endlos wiederholen
       zeigeStatus("");
       alert("Das konnte nicht gespeichert werden: " + (e.message || "Fehler") + ". Bitte Seite neu laden.");
@@ -393,17 +485,11 @@ const TEST_TAGE = 14;
 const TEST_SCHLUESSEL = "wartungsbuch-teststart";
 const PAKETE_LINK = "https://snowvoolve.github.io/verkaufsseite/#pakete";
 
-function testStart() {
-  let s = localStorage.getItem(TEST_SCHLUESSEL);
-  if (!s || isNaN(new Date(s))) {
-    s = new Date().toISOString();
-    localStorage.setItem(TEST_SCHLUESSEL, s);
-  }
-  return new Date(s);
-}
-
+// Testende und Freischaltung kommen vom Server (firma.testBis, firma.frei). Der Server lehnt Speichern nach Testende selbst ab.
 function testTageUebrig() {
-  const ende = testStart().getTime() + TEST_TAGE * 86400000;
+  if (!firma || firma.frei) return 9999;
+  const ende = new Date(firma.testBis).getTime();
+  if (isNaN(ende)) return 9999;
   return Math.ceil((ende - Date.now()) / 86400000);
 }
 
@@ -431,6 +517,7 @@ function testLeiste() {
   const el = document.getElementById("test-leiste");
   const rest = testTageUebrig();
   document.body.classList.toggle("nur-lesen", rest <= 0);
+  el.style.display = (firma && firma.frei) ? "none" : "";
   if (rest <= 0) {
     el.className = "nicht-drucken test-leiste abgelaufen";
     el.innerHTML = `<span><b>Testphase abgelaufen.</b> Du kannst alles ansehen, drucken und sichern.</span>
@@ -647,6 +734,137 @@ function zeigeSeite() {
   if (seite === "einladen") return seiteEinladen();
   return seiteUebersicht();
 }
+
+/* ---------- HILFE-FELD: auf jeder Seite kurz erklärt, was man hier tun kann ----------
+   Texte pro Seite hier pflegen (Schlüssel = erster Teil der Adresse, z. B. #/geraet/abc -> "geraet").
+   Das Feld wird automatisch unter die Überschrift gesetzt. Zu-/Aufgeklappt wird pro Seite gemerkt. */
+const HILFE = {
+  start: {
+    text: "Hier siehst du auf einen Blick, was im Betrieb zu tun ist.",
+    punkte: [
+      "Rot heißt fällig oder überfällig, gelb heißt bald fällig, grün heißt in Ordnung.",
+      "Tippe auf ein Gerät in der Liste, um seine Prüfpunkte zu öffnen und abzuhaken.",
+      "Neue Maschine? Tippe auf „Gerät“ (am PC oben auf „+ Gerät“).",
+      "Fällige Unterweisungen stehen weiter unten. Tippe darauf, um sie einzutragen."
+    ]
+  },
+  geraete: {
+    text: "Hier stehen alle Maschinen und Geräte deines Betriebs, sortiert nach Kategorie.",
+    punkte: [
+      "Tippe auf ein Gerät, um seine Prüfpunkte zu sehen und abzuhaken.",
+      "„Gerät anlegen“ legt eine neue Maschine an.",
+      "„Alle QR-Codes drucken“ gibt dir Etiketten zum Aufkleben an die Geräte."
+    ]
+  },
+  neu: {
+    text: "Hier legst du eine neue Maschine oder ein neues Gerät an.",
+    punkte: [
+      "Nur der Name ist Pflicht. Kategorie, Standort, Typ und Nummer helfen beim Wiederfinden.",
+      "Tippe auf „Gerät anlegen“. Danach legst du fest, was geprüft wird und wie oft."
+    ]
+  },
+  geraet: {
+    text: "Das ist die Seite eines Geräts. Hier wird geprüft und alles festgehalten.",
+    punkte: [
+      "Unter „Prüfpunkte“ trägst du bei „Geprüft von“ deinen Namen ein und tippst auf „In Ordnung“. Ist etwas kaputt, tippst du auf „Mangel melden“. Mit „Foto hinzufügen“ hältst du es im Bild fest.",
+      "Bei einem Mangel kannst du das Gerät außer Betrieb setzen. Ist es repariert, tippst du auf „Mangel behoben“.",
+      "„Neuer Prüfpunkt“ unten legt fest, was geprüft wird, wie oft und wer es macht.",
+      "„QR-Code“ erzeugt das Etikett zum Aufkleben. Scannst du es mit dem Handy, landest du direkt hier.",
+      "„Prüfprotokoll (PDF)“ gibt den kompletten Nachweis zum Drucken oder Speichern."
+    ]
+  },
+  qr: {
+    text: "Hier ist das QR-Etikett für dieses Gerät.",
+    punkte: [
+      "Tippe auf „Drucken“, schneide das Etikett aus und klebe es an die Maschine.",
+      "Wer es mit dem Handy scannt, kommt direkt zur Seite dieses Geräts."
+    ]
+  },
+  "qr-alle": {
+    text: "Hier sind die QR-Etiketten aller Geräte auf einer Seite.",
+    punkte: ["Tippe auf „Alle drucken“, schneide die Etiketten aus und klebe jedes an sein Gerät."]
+  },
+  protokoll: {
+    text: "Das ist der Nachweis über alle Prüfungen dieses Geräts.",
+    punkte: [
+      "Tippe auf „Drucken / als PDF speichern“. Im Druckfenster kannst du „Als PDF speichern“ wählen.",
+      "Das Protokoll zeigt alle Prüfungen mit Datum, Name und Ergebnis, auch die behobenen Mängel."
+    ]
+  },
+  personal: {
+    text: "Hier verwaltest du Mitarbeiter und Unterweisungen (z. B. Brandschutz, Gabelstapler, Erste Hilfe).",
+    punkte: [
+      "„Neue Unterweisung“ legt ein Thema an und wie oft es wiederholt werden muss.",
+      "Tippe auf eine Unterweisung, um einzutragen, wann sie durchgeführt wurde und wer teilgenommen hat.",
+      "Unten pflegst du die Mitarbeiterliste. Neue Namen kannst du auch direkt bei der Unterweisung eintippen."
+    ]
+  },
+  unterweisung: {
+    text: "Hier trägst du ein, dass eine Unterweisung stattgefunden hat.",
+    punkte: [
+      "Datum und „Durchgeführt von“ ausfüllen, Teilnehmer ankreuzen und auf „Speichern“ tippen.",
+      "Fehlt jemand in der Liste? Tippe den Namen unter „Weitere Teilnehmer“ ein. Er kommt automatisch in die Mitarbeiterliste.",
+      "Unter „Verlauf“ siehst du alle früheren Durchführungen."
+    ]
+  },
+  mehr: {
+    text: "Hier ist alles rund um dein Konto und deine Daten.",
+    punkte: [
+      "Oben siehst du, wer angemeldet ist. „Abmelden“ meldet dich ab.",
+      "„Mitarbeiter einladen“ (nur Meister) erstellt einen Link für neue Leute.",
+      "„Datensicherung“ speichert alle Daten als Datei. „Papierkorb“ holt Gelöschtes zurück.",
+      "„App aktualisieren“ lädt die neueste Version. Deine Daten bleiben erhalten."
+    ]
+  },
+  einladen: {
+    text: "So holst du einen Mitarbeiter in dein Wartungsbuch.",
+    punkte: [
+      "Tippe auf „Einladungslink erstellen“.",
+      "Schicke den Link per WhatsApp oder kopiere ihn. Jeder Link gilt für eine Person und 7 Tage.",
+      "Die Person öffnet den Link, legt ein Konto an und gehört danach zu deiner Firma."
+    ]
+  },
+  sicherung: {
+    text: "Hier sicherst du deine Daten als Datei oder spielst eine Sicherung zurück.",
+    punkte: [
+      "„Sicherung herunterladen“ speichert alles auf deinem Gerät. Mach das ab und zu.",
+      "„Sicherung laden“ holt eine gespeicherte Datei zurück. Dabei wird der aktuelle Stand ersetzt."
+    ]
+  },
+  papierkorb: {
+    text: "Hier liegt alles, was du gelöscht hast. Es bleibt 30 Tage erhalten.",
+    punkte: ["Tippe bei einem Eintrag auf „Wiederherstellen“, dann ist er wieder da.", "Nach 30 Tagen wird er endgültig entfernt."]
+  },
+  installieren: {
+    text: "Hier legst du das Wartungsbuch wie eine App auf dein Handy oder deinen PC.",
+    punkte: ["Tippe auf „Jetzt installieren“ oder scanne den QR-Code mit dem Handy und folge den Schritten."]
+  }
+};
+
+const HILFE_KEY = "wartungsbuch-hilfe";
+function hilfeZu() { try { return JSON.parse(localStorage.getItem(HILFE_KEY)) || {}; } catch (e) { return {}; } }
+function hilfeMerken(schluessel, zu) {
+  try { const z = hilfeZu(); if (zu) z[schluessel] = 1; else delete z[schluessel]; localStorage.setItem(HILFE_KEY, JSON.stringify(z)); } catch (e) {}
+}
+
+// Setzt das Hilfe-Feld unter die Überschrift, sobald eine Seite gezeigt wurde
+function hilfeEinsetzen() {
+  if (!bereit || document.body.classList.contains("abgemeldet")) return;
+  if (inhalt.querySelector(".hilfe")) return;
+  const schluessel = location.hash.replace("#/", "").split("/")[0] || "start";
+  const h = HILFE[schluessel];
+  if (!h) return;
+  const el = document.createElement("details");
+  el.className = "hilfe nicht-drucken";
+  if (!hilfeZu()[schluessel]) el.open = true;
+  el.innerHTML = `
+    <summary><span class="hilfe-icon">?</span>Hilfe: Was kann ich hier tun?</summary>
+    <div class="hilfe-text"><p>${sicher(h.text)}</p><ul>${h.punkte.map(p => `<li>${sicher(p)}</li>`).join("")}</ul></div>`;
+  el.addEventListener("toggle", () => hilfeMerken(schluessel, !el.open));
+  const ueberschrift = inhalt.querySelector(":scope > h2");
+  if (ueberschrift) ueberschrift.after(el); else inhalt.prepend(el);
+}
+new MutationObserver(hilfeEinsetzen).observe(inhalt, { childList: true });
 
 /* ---------- MEHR: Sicherung und App installieren (am Handy) ---------- */
 function seiteMehr() {
@@ -1669,12 +1887,35 @@ function einladungMerken() {
 function einladungLesen() { try { return localStorage.getItem(EINLADUNG_KEY); } catch (e) { return null; } }
 function einladungLoeschen() { try { localStorage.removeItem(EINLADUNG_KEY); } catch (e) {} }
 
+// Legende rechts neben der Anmeldung: Am PC offen, am Handy zugeklappt unter der Anmeldung
+function legendeHtml() {
+  const offen = window.matchMedia("(min-width: 720px)").matches ? "open" : "";
+  return `
+    <details class="legende" ${offen}>
+      <summary>
+        <span class="eyebrow">So funktioniert's</span>
+        <span class="titel">In vier Schritten zum Nachweis</span>
+      </summary>
+      <ol>
+        <li><span class="nr">1</span><div><b>Gerät anlegen</b><span class="t">Name, Standort, Prüfpunkte und Fristen legst du selbst fest.</span></div></li>
+        <li><span class="nr">2</span><div><b>QR-Code ans Gerät kleben</b><span class="t">Etikett ausdrucken und an der Maschine anbringen.</span></div></li>
+        <li><span class="nr">3</span><div><b>Scannen und abhaken</b><span class="t">Mit dem Handy scannen, Prüfpunkte abhaken, Mängel und Fotos festhalten.</span></div></li>
+        <li><span class="nr">4</span><div><b>Nachweis als PDF</b><span class="t">Der komplette Verlauf per Knopfdruck zum Drucken oder Speichern.</span></div></li>
+      </ol>
+      <div class="rollen">
+        <div class="rolle"><b>Meister / Chef</b>Legt Geräte an, lädt Mitarbeiter ein (Konto → Mitarbeiter einladen) und behält den Überblick.</div>
+        <div class="rolle"><b>Mitarbeiter</b>Bekommt einen Einladungslink, legt ein Konto an und hakt die Prüfungen ab.</div>
+      </div>
+    </details>`;
+}
+
 function zeigeAnmeldung(modus, meldung, mail) {
   bereit = false;
   document.body.classList.add("abgemeldet");
   const neu = modus === "neu";
   const eingeladen = !!einladungLesen();
   inhalt.innerHTML = `
+    <div class="anmelde-grid">
     <div class="karte formular anmeldung">
       <h2>${neu ? (eingeladen ? "Einladung annehmen" : "Firma registrieren") : "Anmelden"}</h2>
       <p class="klein">${neu ? (eingeladen ? "Du wurdest in eine Firma eingeladen. Lege dein Konto an, danach gehörst du dazu." : "Lege dein Konto an. Danach trägst du den Namen deiner Firma ein.") : "Melde dich mit deiner E-Mail-Adresse an."}</p>
@@ -1690,6 +1931,8 @@ function zeigeAnmeldung(modus, meldung, mail) {
         </div>
         ${neu ? "" : `<p class="klein" style="margin-top:14px"><a href="#" id="a-vergessen">Passwort vergessen?</a></p>`}
       </form>
+    </div>
+    ${legendeHtml()}
     </div>`;
   document.getElementById("a-form").addEventListener("submit", ev => { ev.preventDefault(); anmeldungAbsenden(modus); });
   document.getElementById("a-wechsel").addEventListener("click", ev => { ev.preventDefault(); zeigeAnmeldung(neu ? "login" : "neu"); });
@@ -1799,7 +2042,7 @@ async function ladeFirma() {
     const { data: u, error: ue } = await sb.auth.getUser();
     if (ue || !u || !u.user) { zeigeAnmeldung("login"); return; }
     const { data: m, error } = await sb.from("mitglieder")
-      .select("firma_id, rolle, firmen(name)").eq("user_id", u.user.id).maybeSingle();
+      .select("firma_id, rolle, firmen(name, test_bis, freigeschaltet)").eq("user_id", u.user.id).maybeSingle();
     if (error) throw error;
     if (!m) {
       // Eingeladen? Dann Einladung annehmen statt eine neue Firma anzulegen
@@ -1816,7 +2059,7 @@ async function ladeFirma() {
     const { data: d, error: de } = await sb.from("firmen_daten")
       .select("daten, version").eq("firma_id", m.firma_id).single();
     if (de) throw de;
-    firma = { id: m.firma_id, name: m.firmen.name, rolle: m.rolle, email: u.user.email };
+    firma = { id: m.firma_id, name: m.firmen.name, rolle: m.rolle, email: u.user.email, testBis: m.firmen.test_bis, frei: m.firmen.freigeschaltet };
     serverStand = JSON.stringify(d.daten || {});
     serverVersion = d.version;
     daten = ladeDaten();
