@@ -278,6 +278,10 @@ const SUPABASE_URL = "https://djpvdrxcdutsyqvnoxzq.supabase.co";
 // Öffentlicher Schlüssel, darf im Code stehen. Der geheime Schlüssel gehört nie hierher.
 const SUPABASE_KEY = "sb_publishable_8VZlYGKT4qbkLLUiAnzHbQ_NPyjzwxT";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Passwort-Zurücksetzen: Der Link aus der Mail meldet kurz an und löst dieses Ereignis aus
+let passwortNeu = false;
+const startHash = location.hash;
+sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") passwortNeu = true; });
 
 const ALT_SPEICHER_NAME = "wartungsbuch-daten";  // alter Browser-Speicher (Stufe 1), nur zum Übernehmen
 const PAPIERKORB_TAGE = 30;
@@ -1684,10 +1688,80 @@ function zeigeAnmeldung(modus, meldung, mail) {
           <button type="submit" id="a-knopf">${neu ? "Konto anlegen" : "Anmelden"}</button>
           <a href="#" id="a-wechsel">${neu ? "Schon ein Konto? Anmelden" : "Neu hier? Firma registrieren"}</a>
         </div>
+        ${neu ? "" : `<p class="klein" style="margin-top:14px"><a href="#" id="a-vergessen">Passwort vergessen?</a></p>`}
       </form>
     </div>`;
   document.getElementById("a-form").addEventListener("submit", ev => { ev.preventDefault(); anmeldungAbsenden(modus); });
   document.getElementById("a-wechsel").addEventListener("click", ev => { ev.preventDefault(); zeigeAnmeldung(neu ? "login" : "neu"); });
+  const vergessen = document.getElementById("a-vergessen");
+  if (vergessen) vergessen.addEventListener("click", ev => { ev.preventDefault(); zeigeVergessen("", document.getElementById("a-mail").value.trim()); });
+}
+
+/* ---- Passwort vergessen: Mail mit Link schicken, dort neues Passwort wählen ---- */
+function zeigeVergessen(meldung, mail, gesendet) {
+  bereit = false;
+  document.body.classList.add("abgemeldet");
+  inhalt.innerHTML = `
+    <div class="karte formular anmeldung">
+      <h2>Passwort vergessen</h2>
+      <p class="klein">Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort wählst.</p>
+      ${meldung ? `<div class="fehlt">${sicher(meldung)}</div>` : ""}
+      ${gesendet ? `<div class="info-karte">Wenn es zu dieser Adresse ein Konto gibt, haben wir dir eine E-Mail geschickt. Schau auch im Spam-Ordner nach. Der Link gilt nur kurze Zeit.</div>` : ""}
+      <form id="v-form">
+        <label for="v-mail">E-Mail</label>
+        <input id="v-mail" type="email" autocomplete="email" value="${sicher(mail || "")}" required>
+        <div class="zeile-knoepfe">
+          <button type="submit" id="v-knopf">Link senden</button>
+          <a href="#" id="v-zurueck">Zurück zur Anmeldung</a>
+        </div>
+      </form>
+    </div>`;
+  document.getElementById("v-zurueck").addEventListener("click", ev => { ev.preventDefault(); zeigeAnmeldung("login", "", document.getElementById("v-mail").value.trim()); });
+  document.getElementById("v-form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const m = document.getElementById("v-mail").value.trim();
+    document.getElementById("v-knopf").disabled = true;
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail(m, { redirectTo: location.origin + location.pathname });
+      if (error) throw error;
+      zeigeVergessen("", m, true);
+    } catch (e) {
+      zeigeVergessen(fehlerText(e), m);
+    }
+  });
+}
+
+// Wird gezeigt, wenn jemand über den Link aus der Mail kommt
+function zeigeNeuesPasswort(meldung) {
+  bereit = false;
+  document.body.classList.add("abgemeldet");
+  inhalt.innerHTML = `
+    <div class="karte formular anmeldung">
+      <h2>Neues Passwort</h2>
+      <p class="klein">Wähle jetzt dein neues Passwort (mindestens 8 Zeichen).</p>
+      ${meldung ? `<div class="fehlt">${sicher(meldung)}</div>` : ""}
+      <form id="n-form">
+        <label for="n-pw">Neues Passwort</label>
+        <input id="n-pw" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="n-pw2">Noch einmal</label>
+        <input id="n-pw2" type="password" autocomplete="new-password" minlength="8" required>
+        <div class="zeile-knoepfe"><button type="submit" id="n-knopf">Passwort speichern</button></div>
+      </form>
+    </div>`;
+  document.getElementById("n-form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const pw = document.getElementById("n-pw").value;
+    if (pw !== document.getElementById("n-pw2").value) { zeigeNeuesPasswort("Die beiden Passwörter sind nicht gleich."); return; }
+    document.getElementById("n-knopf").disabled = true;
+    try {
+      const { error } = await sb.auth.updateUser({ password: pw });
+      if (error) throw error;
+      passwortNeu = false;
+      await ladeFirma();
+    } catch (e) {
+      zeigeNeuesPasswort(fehlerText(e));
+    }
+  });
 }
 
 async function anmeldungAbsenden(modus) {
@@ -1823,6 +1897,11 @@ let ohneLogin = false;   // true, solange die Installationsseite ohne Anmeldung 
 async function starteApp() {
   try {
     const { data } = await sb.auth.getSession();
+    if (passwortNeu) { zeigeNeuesPasswort(); return; }
+    if (!data.session && /error_code=|error=access_denied/.test(startHash)) {
+      zeigeVergessen("Der Link ist abgelaufen oder wurde schon benutzt. Fordere bitte einen neuen an.");
+      return;
+    }
     if (data.session) await ladeFirma();
     else if (location.hash === "#/installieren") zeigeSeite();
     else zeigeAnmeldung(einladungLesen() ? "neu" : "login");
