@@ -2110,7 +2110,7 @@ function zeigeAnmeldung(modus, meldung, mail) {
           <button type="submit" id="a-knopf">${neu ? "Konto anlegen" : "Anmelden"}</button>
           <a href="#" id="a-wechsel">${neu ? "Schon ein Konto? Anmelden" : "Neu hier? Firma registrieren"}</a>
         </div>
-        ${neu ? `<p class="klein" style="margin-top:14px">Mit dem Anlegen des Kontos bestätigst du, dass du die <a href="https://snowvoolve.github.io/verkaufsseite/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen hast.</p>` : `<p class="klein" style="margin-top:14px"><a href="#" id="a-vergessen">Passwort vergessen?</a></p>`}
+        ${neu ? `<label class="haken" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:400;cursor:pointer"><input id="a-ds" type="checkbox" required style="width:auto;margin-top:3px;flex:none"><span class="klein">Ich habe die <a href="https://snowvoolve.github.io/verkaufsseite/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin damit einverstanden.</span></label>` : `<p class="klein" style="margin-top:14px"><a href="#" id="a-vergessen">Passwort vergessen?</a></p>`}
       </form>
     </div>
     ${legendeHtml()}
@@ -2194,7 +2194,9 @@ async function anmeldungAbsenden(modus) {
   document.getElementById("a-knopf").disabled = true;
   try {
     if (modus === "neu") {
-      const { data, error } = await sb.auth.signUp({ email: mail, password: pw, options: { emailRedirectTo: location.origin + location.pathname } });
+      const ds = document.getElementById("a-ds");
+      if (!ds || !ds.checked) throw new Error("Bitte stimme der Datenschutzerklärung zu (Häkchen setzen).");
+      const { data, error } = await sb.auth.signUp({ email: mail, password: pw, options: { emailRedirectTo: location.origin + location.pathname, data: { datenschutz_akzeptiert: new Date().toISOString() } } });
       if (error) throw error;
       if (!data.session) {
         zeigeAnmeldung("login", "Fast geschafft: Wir haben dir eine E-Mail geschickt. Klicke auf den Link darin und melde dich dann hier an.", mail);
