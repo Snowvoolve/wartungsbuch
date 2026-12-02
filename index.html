@@ -2110,7 +2110,7 @@ function zeigeAnmeldung(modus, meldung, mail) {
           <button type="submit" id="a-knopf">${neu ? "Konto anlegen" : "Anmelden"}</button>
           <a href="#" id="a-wechsel">${neu ? "Schon ein Konto? Anmelden" : "Neu hier? Firma registrieren"}</a>
         </div>
-        ${neu ? "" : `<p class="klein" style="margin-top:14px"><a href="#" id="a-vergessen">Passwort vergessen?</a></p>`}
+        ${neu ? `<p class="klein" style="margin-top:14px">Mit dem Anlegen des Kontos bestätigst du, dass du die <a href="https://snowvoolve.github.io/verkaufsseite/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen hast.</p>` : `<p class="klein" style="margin-top:14px"><a href="#" id="a-vergessen">Passwort vergessen?</a></p>`}
       </form>
     </div>
     ${legendeHtml()}
