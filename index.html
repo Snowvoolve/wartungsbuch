@@ -334,6 +334,8 @@
     main { max-width: none; padding: 0; }
     .karte { border: 0; padding: 0; }
   }
+  /* Mitarbeiter sehen nur, was sie dürfen */
+  body.rolle-mitarbeiter .nur-meister { display: none !important; }
 </style>
 </head>
 <body>
@@ -344,9 +346,9 @@
     <nav class="nav-oben">
       <a href="#/" data-seite="start">Übersicht</a>
       <a href="#/geraete" data-seite="geraete">Maschinen</a>
-      <a href="#/personal" data-seite="personal">Personal</a>
-      <a href="#/neu" data-seite="neu">+ Gerät</a>
-      <a href="#/sicherung" data-seite="sicherung">Sicherung</a>
+      <a href="#/personal" data-seite="personal" class="nur-meister">Personal</a>
+      <a href="#/neu" data-seite="neu" class="nur-meister">+ Gerät</a>
+      <a href="#/sicherung" data-seite="sicherung" class="nur-meister">Sicherung</a>
       <a href="#/installieren" id="installieren-link" data-seite="installieren">App installieren</a>
       <a href="#/mehr" data-seite="mehr">Konto</a>
     </nav>
@@ -355,8 +357,8 @@
 <nav class="nav-unten">
   <a href="#/" data-seite="start"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Übersicht</a>
   <a href="#/geraete" data-seite="geraete"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 00-5 5L3 18l3 3 6.5-6.5a4 4 0 005-5l-3 3-2.5-.5-.5-2.5z"/></svg>Maschinen</a>
-  <a href="#/neu" class="plus" data-seite="neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Gerät</a>
-  <a href="#/personal" data-seite="personal"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 010 5.8M18 14.5c1.8.8 3 2.6 3 5.5"/></svg>Personal</a>
+  <a href="#/neu" class="plus nur-meister" data-seite="neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Gerät</a>
+  <a href="#/personal" class="nur-meister" data-seite="personal"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 010 5.8M18 14.5c1.8.8 3 2.6 3 5.5"/></svg>Personal</a>
   <a href="#/mehr" data-seite="mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</a>
 </nav>
 
@@ -400,8 +402,9 @@ function normalisiere(d) {
   d.mitarbeiter = d.mitarbeiter || [];
   d.unterweisungen = d.unterweisungen || [];
   // Papierkorb: Geloeschtes bleibt 30 Tage, danach wird es endgueltig entfernt
+  // Mitarbeiter räumen den Papierkorb nicht auf (der Server erlaubt ihnen keine Änderung dort)
   const grenze = Date.now() - PAPIERKORB_TAGE * 86400000;
-  d.papierkorb = (d.papierkorb || []).filter(x => new Date(x.geloeschtAm).getTime() > grenze);
+  d.papierkorb = (d.papierkorb || []).filter(x => (firma && firma.rolle === "mitarbeiter") || new Date(x.geloeschtAm).getTime() > grenze);
   return d;
 }
 
@@ -595,6 +598,8 @@ const GROSSGERAET_AB = 6;
 /* =====================================================================
    HILFSFUNKTIONEN
    ===================================================================== */
+function istMeister() { return !!firma && firma.rolle === "meister"; }
+
 function neueId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
@@ -735,6 +740,14 @@ function zeigeSeite() {
     return;
   }
   const [seite, id] = location.hash.replace("#/", "").split("/");
+  document.body.classList.toggle("rolle-mitarbeiter", !istMeister());
+  // Mitarbeiter dürfen diese Seiten nicht öffnen (auch nicht per Link oder Adresse)
+  if (!istMeister() && ["neu", "personal", "unterweisung", "sicherung", "papierkorb", "einladen"].includes(seite)) {
+    window.scrollTo(0, 0);
+    markiereNav("start");
+    testLeiste();
+    return seiteUebersicht();
+  }
   window.scrollTo(0, 0);
   markiereNav(seite);
   testLeiste();
@@ -765,14 +778,14 @@ const HILFE = {
     schritte: [
       ["auge", "**Rot** heißt: jetzt dran. **Gelb** heißt: bald dran. **Grün** heißt: alles gut."],
       ["tippen", "Tippe auf ein Gerät, zum Beispiel auf ein rotes.", "css:.geraet-zeile"],
-      ["plus", "Neue Maschine? Tippe auf [[Gerät]]."]
+      ["plus", "Neue Maschine? Tippe auf [[Gerät]].", null, "m"]
     ]
   },
   geraete: {
     text: "Hier stehen alle Maschinen und Geräte.",
     schritte: [
       ["tippen", "Tippe auf die Maschine, die du prüfen willst.", "css:.geraet-zeile"],
-      ["plus", "Neue Maschine? Tippe auf [[Gerät anlegen]]."],
+      ["plus", "Neue Maschine? Tippe auf [[Gerät anlegen]].", null, "m"],
       ["qr", "Etiketten zum Aufkleben: [[Alle QR-Codes drucken]]."]
     ]
   },
@@ -791,10 +804,10 @@ const HILFE = {
       ["haken", "Alles in Ordnung? Tippe auf [[In Ordnung]]."],
       ["warn", "Etwas kaputt? Schreibe bei [[Bemerkung]], was los ist. Tippe dann auf [[Mangel melden]]."],
       ["kamera", "Foto machen? Tippe auf [[Foto hinzufügen]]."],
-      ["werkzeug", "Ist es repariert? Tippe auf [[Mangel behoben]]."]
+      ["werkzeug", "Ist es repariert? Tippe auf [[Mangel behoben]].", null, "m"]
     ],
     meister: [
-      ["plus", "Neuen Prüfpunkt anlegen: [[Neuer Prüfpunkt]] aufklappen und ausfüllen."],
+      ["plus", "Noch ein Prüfpunkt? Tippe oben auf [[+ Prüfpunkt]] und fülle das Formular aus.", "Neuer Prüfpunkt"],
       ["qr", "Etikett zum Aufkleben: [[QR-Code]]."],
       ["datei", "Nachweis zum Drucken oder als PDF: [[Prüfprotokoll (PDF)]]."]
     ]
@@ -842,8 +855,8 @@ const HILFE = {
     text: "Hier ist alles rund um dein Konto.",
     schritte: [
       ["refresh", "Du siehst etwas Altes? Tippe auf [[App aktualisieren]]. Deine Daten bleiben."],
-      ["speichern", "Daten sichern: [[Datensicherung]]."],
-      ["undo", "Aus Versehen gelöscht? Schau in den [[Papierkorb]]."],
+      ["speichern", "Daten sichern: [[Datensicherung]].", null, "m"],
+      ["undo", "Aus Versehen gelöscht? Schau in den [[Papierkorb]].", null, "m"],
       ["tuer", "Fertig? Tippe oben auf [[Abmelden]]."]
     ],
     meister: [
@@ -926,8 +939,10 @@ function hilfeSchritt(s, nr) {
 function hilfeInnen(h) {
   const istMeister = firma && firma.rolle === "meister";
   let nr = 0;
+  // Ein Schritt mit viertem Eintrag "m" wird nur dem Meister gezeigt
+  const schritte = h.schritte.filter(s => s[3] !== "m" || istMeister);
   return `<p class="hilfe-intro">${sicher(h.text)}</p>
-    <ol class="hilfe-liste">${h.schritte.map(s => hilfeSchritt(s, ++nr)).join("")}</ol>
+    <ol class="hilfe-liste">${schritte.map(s => hilfeSchritt(s, ++nr)).join("")}</ol>
     ${h.meister && istMeister ? `<p class="hilfe-meister">Nur für den Meister</p><ol class="hilfe-liste">${h.meister.map(s => hilfeSchritt(s, ++nr)).join("")}</ol>` : ""}`;
 }
 
@@ -1019,12 +1034,12 @@ function seiteMehr() {
     ${firma.rolle === "meister" ? `<a class="karte menue-eintrag" href="#/einladen">
       <div><b>Mitarbeiter einladen</b><span>Link erstellen und per WhatsApp schicken</span></div><i>›</i>
     </a>` : ""}
-    <a class="karte menue-eintrag" href="#/sicherung">
+    ${istMeister() ? `<a class="karte menue-eintrag" href="#/sicherung">
       <div><b>Datensicherung</b><span>Daten als Datei speichern oder laden</span></div><i>›</i>
     </a>
     <a class="karte menue-eintrag" href="#/papierkorb">
       <div><b>Papierkorb${daten.papierkorb.length ? ` (${daten.papierkorb.length})` : ""}</b><span>Gelöschte Prüfpunkte und Geräte wiederherstellen</span></div><i>›</i>
-    </a>
+    </a>` : ""}
     <a class="karte menue-eintrag" href="#" onclick="appAktualisieren(); return false;">
       <div><b>App aktualisieren</b><span>Lädt die neueste Version. Deine Daten bleiben erhalten.</span></div><i>↻</i>
     </a>
@@ -1051,6 +1066,14 @@ function seiteUebersicht() {
   const gelb = liste.filter(x => x.st.klasse === "bald").length;
   const gruen = liste.filter(x => x.st.klasse === "ok").length;
 
+  if (!istMeister() && daten.geraete.length === 0) {
+    inhalt.innerHTML = `
+      <div class="karte willkommen">
+        <h2>Willkommen im Wartungsbuch</h2>
+        <p>Noch ist kein Gerät eingetragen. Dein Meister legt die Geräte an. Danach siehst du hier, was ansteht.</p>
+      </div>`;
+    return;
+  }
   if (daten.geraete.length === 0 && daten.unterweisungen.length === 0) {
     inhalt.innerHTML = `
       <div class="karte willkommen">
@@ -1125,7 +1148,7 @@ function seiteUebersicht() {
         <div><b>${fertig} ${fertig === 1 ? "Gerät" : "Geräte"} ohne offene Punkte</b><div class="klein">Alle Maschinen ansehen</div></div><i>›</i>
       </a>` : ""}
 
-    ${daten.unterweisungen.length ? `
+    ${daten.unterweisungen.length && istMeister() ? `
       <h3>Unterweisungen</h3>
       <a class="karte geraet-zeile ${uwRot ? "rand-ueberfaellig" : uwGelb ? "rand-bald" : "rand-ok"}" href="#/personal">
         <div class="icon-kreis"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
@@ -1159,8 +1182,8 @@ function seiteGeraete() {
       <h2>Maschinen & Geräte</h2>
       <div class="karte leer-karte">
         <p><b>Noch keine Geräte angelegt.</b></p>
-        <p>Lege dein erstes Gerät an, zum Beispiel eine Maschine oder einen Feuerlöscher.</p>
-        <a href="#/neu"><button>Gerät anlegen</button></a>
+        ${istMeister() ? `<p>Lege dein erstes Gerät an, zum Beispiel eine Maschine oder einen Feuerlöscher.</p>
+        <a href="#/neu"><button>Gerät anlegen</button></a>` : `<p>Dein Meister legt die Geräte an. Danach siehst du sie hier.</p>`}
       </div>${papierkorbHinweis()}`;
     return;
   }
@@ -1168,7 +1191,7 @@ function seiteGeraete() {
   inhalt.innerHTML = `
     <h2>Maschinen & Geräte</h2>
     <div class="aktionen">
-      <a href="#/neu"><button>+ Gerät anlegen</button></a>
+      ${istMeister() ? `<a href="#/neu"><button>+ Gerät anlegen</button></a>` : ""}
       <a href="#/qr-alle"><button class="zweit">Alle QR-Codes drucken</button></a>
     </div>
     ${kategorien.map(k => {
@@ -1195,7 +1218,7 @@ function seiteGeraete() {
 // Kleiner Link unter der Maschinenliste, wenn etwas im Papierkorb liegt
 function papierkorbHinweis() {
   const n = daten.papierkorb.length;
-  return n ? `<a class="karte rest-karte" href="#/papierkorb" style="margin-top:18px">
+  return n && istMeister() ?`<a class="karte rest-karte" href="#/papierkorb" style="margin-top:18px">
     <div><b>Papierkorb (${n})</b><div class="klein">Gelöschtes ${PAPIERKORB_TAGE} Tage lang wiederherstellen</div></div><i>›</i></a>` : "";
 }
 
@@ -1271,9 +1294,9 @@ function seiteGeraet(id) {
         </div>
         <button class="gruen" onclick="abhaken('${g.id}','${pp.id}','ok')">✓ In Ordnung</button>
         <button class="warn" onclick="abhaken('${g.id}','${pp.id}','mangel')">⚠ Mangel melden</button>
-        ${mangelOffen(pp) ? `<button class="zweit" onclick="wiederInBetrieb('${g.id}')">🔧 Mangel behoben</button>` : ""}
+        ${mangelOffen(pp) && istMeister() ? `<button class="zweit" onclick="wiederInBetrieb('${g.id}')">🔧 Mangel behoben</button>` : ""}
         ${verlauf ? `<div class="verlauf"><label style="margin-top:0">Letzte Prüfungen</label>${verlauf}</div>` : ""}
-        <div style="text-align:right"><button class="loeschen mini" onclick="pruefpunktLoeschen('${g.id}','${pp.id}')">Prüfpunkt löschen</button></div>
+        ${istMeister() ? `<div style="text-align:right"><button class="loeschen mini" onclick="pruefpunktLoeschen('${g.id}','${pp.id}')">Prüfpunkt löschen</button></div>` : ""}
       </div>`;
   }).join("");
 
@@ -1292,14 +1315,19 @@ function seiteGeraet(id) {
     ${g.ausserBetrieb ? `
       <div class="ausser-betrieb">
         ⛔ AUSSER BETRIEB – nicht benutzen!
-        <br><button class="mini zweit" onclick="wiederInBetrieb('${g.id}')">Mangel behoben, wieder in Betrieb nehmen</button>
+        <br>${istMeister()
+          ? `<button class="mini zweit" onclick="wiederInBetrieb('${g.id}')">Mangel behoben, wieder in Betrieb nehmen</button>`
+          : `<span class="klein">Dein Meister nimmt das Gerät wieder in Betrieb, wenn der Mangel behoben ist.</span>`}
       </div>` : ""}
     <div class="aktionen">
       <a href="#/qr/${g.id}"><button class="zweit">QR-Code</button></a>
       <a href="#/protokoll/${g.id}"><button class="zweit">Prüfprotokoll (PDF)</button></a>
     </div>
-    <h3>Prüfpunkte</h3>
-    ${punkte || `<div class="karte leer-karte"><p><b>Noch keine Prüfpunkte.</b></p><p>Öffne unten „Neuer Prüfpunkt“ und trage ein, was geprüft werden soll.</p></div>`}
+    <div class="zeile" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 6px">
+      <h3 style="margin:0">Prüfpunkte</h3>
+      ${istMeister() ? `<button class="zweit mini" onclick="neuerPruefpunktOeffnen()">+ Prüfpunkt</button>` : ""}
+    </div>
+    ${punkte || `<div class="karte leer-karte"><p><b>Noch keine Prüfpunkte.</b></p><p>${istMeister() ? "Öffne unten „Neuer Prüfpunkt“ und trage ein, was geprüft werden soll." : "Dein Meister trägt ein, was geprüft werden soll."}</p></div>`}
     ${(g.reparaturen || []).length ? `
       <h3>Behobene Mängel</h3>
       <div class="karte">
@@ -1308,7 +1336,7 @@ function seiteGeraet(id) {
       </div>` : ""}
     ${(() => {
       const weg = daten.papierkorb.filter(e => e.art === "pruefpunkt" && e.geraetId === g.id);
-      return weg.length ? `
+      return weg.length && istMeister() ? `
         <h3>Kürzlich gelöschte Prüfpunkte</h3>
         <div class="karte">
           ${weg.map(e => `
@@ -1318,7 +1346,7 @@ function seiteGeraet(id) {
             </div>`).join("")}
         </div>` : "";
     })()}
-    <details class="neu" ${g.pruefpunkte.length === 0 ? "open" : ""}>
+    ${istMeister() ? `<details class="neu" ${g.pruefpunkte.length === 0 ? "open" : ""}>
       <summary>Neuer Prüfpunkt</summary>
       <label style="margin-top:0">Was wird geprüft? *</label>
       <input id="pp-text" placeholder="z. B. Not-Aus testen">
@@ -1331,7 +1359,16 @@ function seiteGeraet(id) {
       <input id="pp-recht" placeholder="optional, z. B. DGUV Vorschrift 3">
       <button onclick="pruefpunktSpeichern('${g.id}')">Prüfpunkt hinzufügen</button>
     </details>
-    <div class="gefahr"><button class="loeschen" onclick="geraetLoeschen('${g.id}')">Gerät löschen</button></div>`;
+    <div class="gefahr"><button class="loeschen" onclick="geraetLoeschen('${g.id}')">Gerät löschen</button></div>` : ""}`;
+}
+
+// Knopf "+ Prüfpunkt": Formular unten aufklappen, hinscrollen, Eingabefeld aktivieren
+function neuerPruefpunktOeffnen() {
+  const d = document.querySelector("details.neu");
+  if (!d) return;
+  d.open = true;
+  d.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => { const f = document.getElementById("pp-text"); if (f) f.focus({ preventScroll: true }); }, 350);
 }
 
 function pruefpunktSpeichern(geraetId) {
